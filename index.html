@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tron Light Client - Interactive Demo | Sohail Ahmed</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2d2d5f 100%);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Section */
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .nav a:hover {
+            color: #4ecdc4;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .cta-button {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+        }
+
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 0;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 60px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #4ecdc4;
+        }
+
+        /* Architecture Section */
+        .architecture {
+            padding: 100px 0;
+        }
+
+        .architecture-diagram {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .diagram-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .flow-step {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 150px;
+            position: relative;
+        }
+
+        .flow-step::after {
+            content: '→';
+            position: absolute;
+            right: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: #4ecdc4;
+        }
+
+        .flow-step:last-child::after {
+            display: none;
+        }
+
+        /* Performance Metrics */
+        .metrics {
+            padding: 100px 0;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric-value {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        /* Leadership Section */
+        .leadership {
+            padding: 100px 0;
+        }
+
+        .leadership-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .leadership-text h3 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #4ecdc4;
+        }
+
+        .leadership-text ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .leadership-text li {
+            padding: 10px 0;
+            border-left: 3px solid #4ecdc4;
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 100px 0;
+            background: rgba(255, 255, 255, 0.02);
+            text-align: center;
+        }
+
+        .contact-form {
+            max-width: 600px;
+            margin: 40px auto 0;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4ecdc4;
+        }
+
+        /* Animations */
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+            }
+            to {
+                text-shadow: 0 0 30px rgba(78, 205, 196, 0.8);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+        }
+
+        /* Interactive Elements */
+        .interactive-demo {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .demo-button {
+            background: linear-gradient(45deg, #45b7d1, #4ecdc4);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .demo-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(69, 183, 209, 0.3);
+        }
+
+        .demo-output {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            min-height: 200px;
+            color: #4ecdc4;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.2rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .leadership-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">TRON Light Client</div>
+                <nav class="nav">
+                    <a href="#features">Features</a>
+                    <a href="#architecture">Architecture</a>
+                    <a href="#metrics">Performance</a>
+                    <a href="#leadership">Leadership</a>
+                    <a href="#contact">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="bg-animation">
+            <div class="floating-element"></div>
+            <div class="floating-element"></div>
+            <div class="floating-element"></div>
+        </div>
+        <div class="container">
+            <div class="hero-content">
+                <h1>Next-Gen TRON Protocol Engineering</h1>
+                <p>Building scalable, secure light clients for Super Representative elections and staking infrastructure</p>
+                <a href="#features" class="cta-button">Explore the Solution</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Core Features</h2>
+            <div class="features-grid">
+                <div class="feature-card" onclick="showFeatureDetails('staking')">
+                    <span class="feature-icon">⚡</span>
+                    <h3>V1 & V2 Staking Integration</h3>
+                    <p>Seamless support for both legacy and enhanced staking mechanisms with automatic migration capabilities.</p>
+                </div>
+                <div class="feature-card" onclick="showFeatureDetails('elections')">
+                    <span class="feature-icon">🗳️</span>
+                    <h3>SR Election Management</h3>
+                    <p>Real-time vote tracking, candidate ranking, and election outcome calculation with 99.99% accuracy.</p>
+                </div>
+                <div class="feature-card" onclick="showFeatureDetails('performance')">
+                    <span class="feature-icon">🚀</span>
+                    <h3>High-Performance Scanning</h3>
+                    <p>Process 1000+ blocks/second with optimized memory usage and parallel processing architecture.</p>
+                </div>
+                <div class="feature-card" onclick="showFeatureDetails('reconciliation')">
+                    <span class="feature-icon">🔄</span>
+                    <h3>State Reconciliation</h3>
+                    <p>Automated chain vs. client mismatch detection with intelligent healing and drift alerts.</p>
+                </div>
+                <div class="feature-card" onclick="showFeatureDetails('security')">
+                    <span class="feature-icon">🛡️</span>
+                    <h3>Enterprise Security</h3>
+                    <p>Multi-layer security with audit trails, vulnerability scanning, and zero-trust architecture.</p>
+                </div>
+                <div class="feature-card" onclick="showFeatureDetails('monitoring')">
+                    <span class="feature-icon">📊</span>
+                    <h3>Real-time Monitoring</h3>
+                    <p>Comprehensive dashboards with performance metrics, alerts, and predictive analytics.</p>
+                </div>
+            </div>
+
+            <!-- Interactive Demo -->
+            <div class="interactive-demo">
+                <h3 style="text-align: center; margin-bottom: 30px; color: #4ecdc4;">Interactive Feature Demo</h3>
+                <div class="demo-controls">
+                    <button class="demo-button" onclick="simulateStaking()">Simulate V2 Staking</button>
+                    <button class="demo-button" onclick="simulateElection()">Run SR Election</button>
+                    <button class="demo-button" onclick="simulateSync()">Block Sync Demo</button>
+                    <button class="demo-button" onclick="simulateReconciliation()">State Reconciliation</button>
+                </div>
+                <div class="demo-output" id="demoOutput">
+                    Click any button above to see the system in action...
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section class="architecture" id="architecture">
+        <div class="container">
+            <h2 class="section-title">System Architecture</h2>
+            <div class="architecture-diagram">
+                <h3 style="text-align: center; margin-bottom: 30px; color: #4ecdc4;">Data Flow Architecture</h3>
+                <div class="diagram-flow">
+                    <div class="flow-step">Tron Network<br>Ingestion</div>
+                    <div class="flow-step">Block<br>Processing</div>
+                    <div class="flow-step">State<br>Validation</div>
+                    <div class="flow-step">Snapshot<br>Generation</div>
+                    <div class="flow-step">Election<br>Calculation</div>
+                    <div class="flow-step">API<br>Endpoints</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Metrics -->
+    <section class="metrics" id="metrics">
+        <div class="container">
+            <h2 class="section-title">Performance Targets</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">1000+</div>
+                    <p>Blocks/Second Processing</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">99.99%</div>
+                    <p>State Accuracy</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">&lt;500ms</div>
+                    <p>API Response Time</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">99.9%</div>
+                    <p>System Uptime</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Leadership Section -->
+    <section class="leadership" id="leadership">
+        <div class="container">
+            <h2 class="section-title">Project Leadership</h2>
+            <div class="leadership-content">
+                <div class="leadership-text">
+                    <h3>Sohail Ahmed - Technical Lead</h3>
+                    <ul>
+                        <li>7+ years blockchain development experience</li>
+                        <li>Direct TRON network expertise from APENFT</li>
+                        <li>$100M+ in assets secured across projects</li>
+                        <li>Led $1.4M NFT launch with zero downtime</li>
+                        <li>Team management across 6+ blockchain networks</li>
+                        <li>Rust + Protocol-level development expert</li>
+                    </ul>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-avatar">SA</div>
+                    <h3>Senior Blockchain Engineer</h3>
+                    <p>Specializing in protocol-level development, high-performance systems, and team leadership in mission-critical blockchain infrastructure.</p>
+                    <div style="margin-top: 20px;">
+                        <a href="mailto:sohailahmedlaghari21@gmail.com" class="cta-button" style="font-size: 1rem; padding: 10px 20px;">Get In Touch</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <h2 class="section-title">Ready to Start?</h2>
+            <p style="font-size: 1.3rem; margin-bottom: 20px;">Let's discuss how we can build your TRON light client infrastructure</p>
+            <div class="contact-form">
+                <form onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <label for="name">Your Name</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="project">Project Details</label>
+                        <textarea id="project" name="project" rows="5" placeholder="Tell me about your TRON project requirements..."></textarea>
+                    </div>
+                    <button type="submit" class="cta-button">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Interactive demo functions
+        function simulateStaking() {
+            const output = document.getElementById('demoOutput');
+            output.innerHTML = `
+                <strong>V2 Staking Simulation Started...</strong>
+                
+                [Block 47829465] Processing stake transaction
+                ├── Delegate: TRX123...ABC (1000 TRX)
+                ├── Resource: ENERGY
+                ├── Lock Period: 3 days
+                └── Tron Power: +1000 TP
+                
+                [Block 47829466] Updating delegation state
+                ├── Previous Balance: 5000 TRX
+                ├── New Balance: 6000 TRX
+                ├── Active Votes: Updated
+                └── Status: ✅ SUCCESS
+                
+                <span style="color: #4ecdc4;">Staking operation completed successfully!</span>
+            `;
+        }
+
+        function simulateElection() {
+            const output = document.getElementById('demoOutput');
+            output.innerHTML = `
+                <strong>Super Representative Election Calculation...</strong>
+                
+                [Epoch 18290] Calculating SR rankings
+                ├── Total Candidates: 127
+                ├── Total Votes: 8,456,789,123 TP
+                ├── Processing vote tallies...
+                
+                Top 5 Super Representatives:
+                1. SR_Node_001: 425,678,912 votes
+                2. SR_Node_002: 398,234,567 votes  
+                3. SR_Node_003: 387,456,789 votes
+                4. SR_Node_004: 365,789,123 votes
+                5. SR_Node_005: 334,567,890 votes
+                
+                <span style="color: #4ecdc4;">✅ Election completed - 27 SRs selected</span>
+            `;
+        }
+
+        function simulateSync() {
+            const output = document.getElementById('demoOutput');
+            let blockCount = 47829450;
+            output.innerHTML = '<strong>Block Synchronization Demo...</strong>\n\n';
+            
+            const interval = setInterval(() => {
+                blockCount++;
+                output.innerHTML += `[Block ${blockCount}] Synced - Txs: ${Math.floor(Math.random() * 500 + 100)} | Gas: ${Math.floor(Math.random() * 1000000 + 500000)}\n`;
+                
+                if (blockCount >= 47829460) {
+                    clearInterval(interval);
+                    output.innerHTML += '\n<span style="color: #4ecdc4;">✅ Sync completed - Processing rate: 1,247 blocks/sec</span>';
+                }
+                
+                output.scrollTop = output.scrollHeight;
+            }, 200);
+        }
+
+        function simulateReconciliation() {
+            const output = document.getElementById('demoOutput');
+            output.innerHTML = `
+                <strong>State Reconciliation Process...</strong>
+                
+                [Validator] Checking client vs chain state
+                ├── Block Height: 47829465
+                ├── Client State Hash: 0x4a7b8c9d...
+                ├── Chain State Hash: 0x4a7b8c9d...
+                └── Status: ✅ MATCH
+                
+                [Account Reconciliation] 
+                ├── Scanning 125,467 accounts
+                ├── Stake balances: ✅ Verified
+                ├── Vote allocations: ✅ Verified  
+                ├── Tron Power totals: ✅ Verified
+                └── Drift detected: 0.001%
+                
+                [Auto-Heal] Fixing minor discrepancies...
+                └── <span style="color: #4ecdc4;">✅ System state fully reconciled</span>
+            `;
+        }
+
+        function showFeatureDetails(feature) {
+            const details = {
+                staking: "Advanced staking system supporting both V1 resource-based and V2 delegation models with seamless migration.",
+                elections: "Real-time SR election processing with vote tracking, candidate management, and outcome validation.",
+                performance: "High-throughput block processing with parallel execution and optimized memory management.",
+                reconciliation: "Automated state verification with intelligent mismatch detection and healing mechanisms.",
+                security: "Enterprise-grade security with multi-layer validation, audit trails, and zero-trust architecture.",
+                monitoring: "Comprehensive monitoring with real-time dashboards, alerting, and predictive analytics."
+            };
+            
+            alert(`Feature Details:\n\n${details[feature]}`);
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            
+            alert(`Thank you ${name}! I'll get back to you at ${email} within 24 hours to discuss your TRON project requirements.`);
+            
+            // In a real implementation, you would send this data to a server
+            document.querySelector('form').reset();
+        }
+
+        // Add some interactive elements on page load
+        window.addEventListener('load', function() {
+            // Animate metric counters
+            const metrics = document.querySelectorAll('.metric-value');
+            metrics.forEach(metric => {
+                const finalValue = metric.textContent;
+                metric.textContent = '0';
+                
+                setTimeout(() => {
+                    metric.style.transition = 'all 2s ease';
+                    metric.textContent = finalValue;
+                }, 1000);
+            });
+        });
+
+        // Add scroll effects
+        window.addEventListener('scroll', function() {
+            const cards = document.querySelectorAll('.feature-card, .metric-card');
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                if (rect.top < window.innerHeight && rect.bottom > 0) {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
